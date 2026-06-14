@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Half CA Dhrup Gandhi — Bank Statement PDF to CSV</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Barlow:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      /* Brand palette extracted from logo */
+      --black:     #0A0A0A;
+      --green:     #5DB829;
+      --green-h:   #4DA020;
+      --green-lt:  #F0FAE8;
+      --blue:      #1E9FD8;
+      --blue-h:    #1788B8;
+      --blue-lt:   #E8F6FD;
+
+      /* Neutrals */
+      --ink:       #111111;
+      --ink-2:     #2D2D2D;
+      --ink-3:     #6B7280;
+      --border:    #E5E7EB;
+      --surface:   #FFFFFF;
+      --bg:        #F9FAFB;
+
+      /* Semantic */
+      --success:   #16A34A;
+      --success-lt:#DCFCE7;
+      --danger:    #DC2626;
+      --danger-lt: #FEE2E2;
+
+      --shadow-sm: 0 1px 3px rgba(0,0,0,.07), 0 1px 2px rgba(0,0,0,.05);
+      --shadow-md: 0 4px 16px rgba(0,0,0,.09);
+      --radius:    12px;
+      --radius-sm: 8px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ════════════════════════════
+       NAVBAR
+    ════════════════════════════ */
+    .navbar {
+      background: var(--black);
+      padding: 0 2rem;
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .navbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    /* Inline SVG logo recreation */
+    .logo-svg { height: 32px; width: auto; display: block; }
+
+    .brand-divider {
+      width: 1px;
+      height: 22px;
+      background: rgba(255,255,255,0.15);
+    }
+
+    .brand-tagline {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: rgba(255,255,255,0.45);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    .navbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-pill {
+      background: rgba(93,184,41,0.15);
+      border: 1px solid rgba(93,184,41,0.3);
+      color: var(--green);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 20px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* ════════════════════════════
+       HERO
+    ════════════════════════════ */
+    .hero {
+      background: var(--black);
+      color: #fff;
+      padding: 4rem 2rem 3.5rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 3px solid var(--green);
+    }
+
+    /* Subtle grid texture */
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(93,184,41,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(93,184,41,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+
+    /* Green glow blob */
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: -60px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 600px;
+      height: 200px;
+      background: radial-gradient(ellipse, rgba(93,184,41,0.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-inner { position: relative; z-index: 1; }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.6);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 20px;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-eyebrow .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: glow-pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes glow-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(93,184,41,0.6); }
+      50%       { box-shadow: 0 0 0 4px rgba(93,184,41,0); }
+    }
+
+    /* Large logo in hero */
+    .hero-logo {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero-logo-svg { height: 64px; width: auto; }
+
+    .hero-tagline-text {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.35);
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-title {
+      font-family: 'Barlow', sans-serif;
+      font-size: clamp(1.5rem, 3.5vw, 2.4rem);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+      margin-bottom: 0.6rem;
+      color: #fff;
+    }
+
+    .hero-title .hl-green { color: var(--green); }
+    .hero-title .hl-blue  { color: var(--blue); }
+
+    .hero-subtitle {
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.45);
+      font-weight: 400;
+      margin-bottom: 2rem;
+    }
+
+    .hero-pills {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .hero-pill {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.09);
+      color: rgba(255,255,255,0.5);
+      font-size: 0.68rem;
+      font-weight: 500;
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+
+    /* ════════════════════════════
+       MAIN LAYOUT
+    ════════════════════════════ */
+    .main {
+      flex: 1;
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* ════════════════════════════
+       CARDS
+    ════════════════════════════ */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 1rem 1.4rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-header-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      background: var(--green-lt);
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-header-icon.blue-icon {
+      background: var(--blue-lt);
+      color: var(--blue);
+    }
+
+    .card-header-icon.green-check {
+      background: var(--success-lt);
+      color: var(--success);
+    }
+
+    .card-header-icon svg { width: 16px; height: 16px; }
+
+    .card-header-text h3 {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .card-header-text p {
+      font-size: 0.73rem;
+      color: var(--ink-3);
+      margin-top: 1px;
+    }
+
+    .card-body { padding: 1.4rem; }
+
+    /* ════════════════════════════
+       DROP ZONE
+    ════════════════════════════ */
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .2s, background .2s;
+      background: var(--bg);
+      position: relative;
+    }
+
+    .drop-zone:hover,
+    .drop-zone.drag-over {
+      border-color: var(--green);
+      background: var(--green-lt);
+    }
+
+    .drop-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .drop-icon {
+      width: 52px;
+      height: 52px;
+      background: var(--green-lt);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1rem;
+    }
+
+    .drop-icon svg { width: 26px; height: 26px; color: var(--green); }
+
+    .drop-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 0.3rem;
+    }
+
+    .drop-hint { font-size: 0.77rem; color: var(--ink-3); }
+    .drop-hint strong { color: var(--green); }
+
+    /* ════════════════════════════
+       FILE CHIP
+    ════════════════════════════ */
+    .file-chip {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: var(--green-lt);
+      border: 1px solid rgba(93,184,41,0.25);
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 1rem;
+      margin-top: 1rem;
+    }
+
+    .file-chip.visible { display: flex; }
+    .file-chip-icon { color: var(--green); flex-shrink: 0; }
+    .file-chip-icon svg { width: 18px; height: 18px; }
+    .file-chip-name {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--ink);
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .file-chip-size { font-size: 0.73rem; color: var(--ink-3); flex-shrink: 0; }
+
+    /* ════════════════════════════
+       CONVERT BUTTON
+    ════════════════════════════ */
+    .btn-convert {
+      width: 100%;
+      margin-top: 1rem;
+      padding: 0.8rem 1.5rem;
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background .15s, transform .1s, box-shadow .15s;
+      box-shadow: 0 2px 10px rgba(93,184,41,0.35);
+      letter-spacing: 0.01em;
+    }
+
+    .btn-convert:hover  { background: var(--green-h); box-shadow: 0 4px 18px rgba(93,184,41,0.45); }
+    .btn-convert:active { transform: translateY(1px); }
+    .btn-convert:disabled {
+      background: var(--border);
+      color: var(--ink-3);
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-convert svg { width: 18px; height: 18px; }
+
+    /* ════════════════════════════
+       HIDDEN NATIVE ELEMENTS
+    ════════════════════════════ */
+    .status-native { display: none; }
+    .loading { display: none; }
+    .status-card { display: none; }
+    .status-card.visible { display: block; }
+
+    /* ════════════════════════════
+       PROCESSING STEPS
+    ════════════════════════════ */
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid var(--bg);
+    }
+
+    .step:last-child { border-bottom: none; }
+
+    .step-indicator {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all .3s;
+    }
+
+    .step.done .step-indicator {
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .step.active .step-indicator {
+      background: var(--blue);
+      border-color: var(--blue);
+      animation: ring-pulse 1.2s ease-in-out infinite;
+    }
+
+    @keyframes ring-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(30,159,216,0.4); }
+      50%       { box-shadow: 0 0 0 5px rgba(30,159,216,0); }
+    }
+
+    .step-indicator svg { width: 13px; height: 13px; fill: #fff; display: none; }
+    .step.done .step-indicator svg { display: block; }
+
+    .step-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--border);
+    }
+
+    .step.done .step-dot,
+    .step.active .step-dot { display: none; }
+
+    .step-dot-spinner {
+      display: none;
+      width: 10px; height: 10px;
+      border: 2px solid rgba(255,255,255,0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .6s linear infinite;
+    }
+
+    .step.active .step-dot-spinner { display: block; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .step-label {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--ink-3);
+      transition: color .3s;
+    }
+
+    .step.done   .step-label { color: var(--green);  font-weight: 600; }
+    .step.active .step-label { color: var(--blue);   font-weight: 600; }
+
+    /* ════════════════════════════
+       RESULTS STATS
+    ════════════════════════════ */
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .stat-tile {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .stat-tile-value {
+      font-family: 'Barlow', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1;
+      margin-bottom: 0.3rem;
+    }
+
+    .stat-tile-label {
+      font-size: 0.7rem;
+      color: var(--ink-3);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    /* ════════════════════════════
+       DOWNLOAD BUTTON
+    ════════════════════════════ */
+    #downloadBtn {
+      width: 100%;
+      padding: 0.8rem 1.5rem;
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background .15s, transform .1s;
+      box-shadow: 0 2px 10px rgba(30,159,216,0.35);
+      letter-spacing: 0.01em;
+    }
+
+    #downloadBtn:hover:not(:disabled)  { background: var(--blue-h); box-shadow: 0 4px 18px rgba(30,159,216,0.45); }
+    #downloadBtn:active:not(:disabled) { transform: translateY(1px); }
+    #downloadBtn:disabled {
+      background: var(--border);
+      color: var(--ink-3);
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* ════════════════════════════
+       SEARCH + TABLE
+    ════════════════════════════ */
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .search-wrap { flex: 1; position: relative; }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px; height: 15px;
+      color: var(--ink-3);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.52rem 0.75rem 0.52rem 2rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.82rem;
+      color: var(--ink);
+      background: var(--bg);
+      transition: border-color .15s, box-shadow .15s;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(93,184,41,0.12);
+    }
+
+    .row-count-badge {
+      background: var(--green-lt);
+      color: var(--green);
+      border: 1px solid rgba(93,184,41,0.25);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: 420px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    #previewTable {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+    }
+
+    #previewTable thead {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--black);
+    }
+
+    #previewTable thead th {
+      padding: 0.7rem 1rem;
+      text-align: left;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: rgba(255,255,255,0.6);
+      white-space: nowrap;
+      border-right: 1px solid rgba(255,255,255,0.05);
+    }
+
+    #previewTable thead th:last-child { border-right: none; }
+    #previewTable thead th:nth-child(3),
+    #previewTable thead th:nth-child(4),
+    #previewTable thead th:nth-child(5) { text-align: right; }
+
+    /* Green accent on first header column */
+    #previewTable thead th:nth-child(1) { color: var(--green); }
+
+    #previewTable tbody tr {
+      border-bottom: 1px solid var(--bg);
+      transition: background .1s;
+    }
+
+    #previewTable tbody tr:last-child { border-bottom: none; }
+    #previewTable tbody tr:nth-child(even) { background: rgba(0,0,0,0.015); }
+    #previewTable tbody tr:hover { background: var(--green-lt); }
+
+    #previewTable tbody td {
+      padding: 0.6rem 1rem;
+      color: var(--ink-2);
+      vertical-align: middle;
+    }
+
+    #previewTable tbody td:nth-child(1) {
+      font-size: 0.76rem;
+      color: var(--ink-3);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #previewTable tbody td:nth-child(3) { color: var(--green);  font-weight: 600; text-align: right; }
+    #previewTable tbody td:nth-child(4) { color: var(--danger); font-weight: 600; text-align: right; }
+    #previewTable tbody td:nth-child(5) { font-weight: 600; text-align: right; color: var(--ink); }
+
+    /* ════════════════════════════
+       FOOTER
+    ════════════════════════════ */
+    .footer {
+      background: var(--black);
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 1.25rem 2rem;
+    }
+
+    .footer-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .footer-brand-text {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: rgba(255,255,255,0.4);
+      letter-spacing: 0.05em;
+    }
+
+    .footer-brand-text .g { color: var(--green); }
+    .footer-brand-text .b { color: var(--blue); }
+
+    .footer-note {
+      font-size: 0.7rem;
+      color: rgba(255,255,255,0.25);
+    }
+
+    /* ════════════════════════════
+       RESPONSIVE
+    ════════════════════════════ */
+    @media (max-width: 600px) {
+      .navbar { padding: 0 1rem; }
+      .brand-tagline { display: none; }
+      .brand-divider { display: none; }
+      .hero { padding: 2.5rem 1rem 2rem; }
+      .hero-logo-svg { height: 48px; }
+      .main { padding: 1.25rem 1rem; }
+      .card-body { padding: 1rem; }
+      .results-grid { grid-template-columns: 1fr 1fr; }
+      .footer-inner { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ════════════ NAVBAR ════════════ -->
+  <nav class="navbar">
+    <a class="navbar-brand" href="#">
+      <!-- Inline SVG recreation of the Half CA logo for navbar (compact) -->
+      <svg class="logo-svg" viewBox="0 0 260 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- HALF in black (white here since navbar is dark) -->
+        <text x="0" y="40" font-family="Barlow,Arial,sans-serif" font-weight="900" font-size="46" fill="#FFFFFF" letter-spacing="-2">HALF</text>
+        <!-- CA in green -->
+        <text x="130" y="40" font-family="Barlow,Arial,sans-serif" font-weight="900" font-size="46" fill="#5DB829">CA</text>
+        <!-- Trending arrow in blue over the A -->
+        <polyline points="182,28 194,10 202,18 222,2" stroke="#1E9FD8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <polygon points="222,2 214,6 218,14" fill="#1E9FD8"/>
+      </svg>
+      <div class="brand-divider"></div>
+      <span class="brand-tagline">Dhrup Gandhi</span>
+    </a>
+    <div class="navbar-right">
+      <span class="nav-pill">CA Tools</span>
+    </div>
+  </nav>
+
+  <!-- ════════════ HERO ════════════ -->
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-eyebrow">
+        <span class="live-dot"></span>
+        Chartered Accountant Toolkit
+      </div>
+
+      <!-- Large logo in hero -->
+      <div class="hero-logo">
+        <svg class="hero-logo-svg" viewBox="0 0 340 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- HALF -->
+          <text x="0" y="68" font-family="Barlow,Arial,sans-serif" font-weight="900" font-size="76" fill="#FFFFFF" letter-spacing="-3">HALF</text>
+          <!-- CA green -->
+          <text x="168" y="68" font-family="Barlow,Arial,sans-serif" font-weight="900" font-size="76" fill="#5DB829">CA</text>
+          <!-- Blue arrow -->
+          <polyline points="248,46 264,16 275,28 302,4" stroke="#1E9FD8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <polygon points="302,4 291,10 296,22" fill="#1E9FD8"/>
+        </svg>
+      </div>
+
+      <p class="hero-tagline-text">Dhrup Gandhi</p>
+
+      <h1 class="hero-title">
+        Bank Statement <span class="hl-green">PDF</span> to <span class="hl-blue">CSV</span> Converter
+      </h1>
+      <p class="hero-subtitle">Extract &amp; structure transactions from any bank statement — instantly.</p>
+
+      <div class="hero-pills">
+        <span class="hero-pill">SBI &nbsp;·&nbsp; HDFC &nbsp;·&nbsp; ICICI &nbsp;·&nbsp; Axis &nbsp;·&nbsp; Kotak</span>
+        <span class="hero-pill">OCR Powered</span>
+        <span class="hero-pill">100% Private</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ════════════ MAIN ════════════ -->
+  <main class="main">
+
+    <!-- Original hidden elements — IDs kept alive for app.js -->
+    <div class="status-native">
+      <div id="statusMessage" class="status"></div>
+      <div id="loadingIndicator" class="loading" hidden></div>
+    </div>
+
+    <!-- ══ UPLOAD CARD ══ -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </div>
+        <div class="card-header-text">
+          <h3>Upload Bank Statement</h3>
+          <p>PDF only — scanned or digital, max 50 MB</p>
+        </div>
+      </div>
+      <div class="card-body">
+
+        <form id="uploadForm" enctype="multipart/form-data">
+
+        <div class="drop-zone" id="dropZone">
+          <input type="file" id="pdfInput" name="pdfFile" accept=".pdf">
+          <div class="drop-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="12" y1="18" x2="12" y2="12"/>
+              <line x1="9" y1="15" x2="15" y2="15"/>
+            </svg>
+          </div>
+          <p class="drop-label">Drag &amp; drop your PDF here</p>
+          <p class="drop-hint">or <strong>click to browse</strong></p>
+        </div>
+
+        <div class="file-chip" id="fileChip">
+          <span class="file-chip-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+            </svg>
+          </span>
+          <span class="file-chip-name" id="fileChipName">statement.pdf</span>
+          <span class="file-chip-size" id="fileChipSize"></span>
+        </div>
+
+        <button id="convertBtn" class="btn-convert" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 3 21 3 21 8"/>
+            <line x1="4" y1="20" x2="21" y2="3"/>
+            <polyline points="21 16 21 21 16 21"/>
+            <line x1="15" y1="15" x2="21" y2="21"/>
+          </svg>
+          Convert to CSV
+        </button>
+
+        </form>
+
+      </div>
+    </div>
+
+    <!-- ══ PROCESSING CARD ══ -->
+    <div class="card status-card" id="processingCard">
+      <div class="card-header">
+        <div class="card-header-icon blue-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <polyline points="12 6 12 12 16 14"/>
+          </svg>
+        </div>
+        <div class="card-header-text">
+          <h3>Processing</h3>
+          <p>Please wait while we extract your transactions</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="steps-list">
+
+          <div class="step" id="step-upload">
+            <div class="step-indicator">
+              <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+              <span class="step-dot"></span>
+              <span class="step-dot-spinner"></span>
+            </div>
+            <span class="step-label">Uploading PDF</span>
+          </div>
+
+          <div class="step" id="step-extract">
+            <div class="step-indicator">
+              <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+              <span class="step-dot"></span>
+              <span class="step-dot-spinner"></span>
+            </div>
+            <span class="step-label">Extracting Text</span>
+          </div>
+
+          <div class="step" id="step-ocr">
+            <div class="step-indicator">
+              <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+              <span class="step-dot"></span>
+              <span class="step-dot-spinner"></span>
+            </div>
+            <span class="step-label">Running OCR</span>
+          </div>
+
+          <div class="step" id="step-clean">
+            <div class="step-indicator">
+              <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+              <span class="step-dot"></span>
+              <span class="step-dot-spinner"></span>
+            </div>
+            <span class="step-label">Cleaning Statement</span>
+          </div>
+
+          <div class="step" id="step-txn">
+            <div class="step-indicator">
+              <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+              <span class="step-dot"></span>
+              <span class="step-dot-spinner"></span>
+            </div>
+            <span class="step-label">Extracting Transactions</span>
+          </div>
+
+          <div class="step" id="step-csv">
+            <div class="step-indicator">
+              <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+              <span class="step-dot"></span>
+              <span class="step-dot-spinner"></span>
+            </div>
+            <span class="step-label">Generating CSV</span>
+          </div>
+
+          <div class="step" id="step-ready">
+            <div class="step-indicator">
+              <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+              <span class="step-dot"></span>
+              <span class="step-dot-spinner"></span>
+            </div>
+            <span class="step-label">Ready for Download</span>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ RESULTS CARD ══ -->
+    <div class="card status-card" id="resultsCard">
+      <div class="card-header">
+        <div class="card-header-icon green-check">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </div>
+        <div class="card-header-text">
+          <h3>Conversion Complete</h3>
+          <p>Your CSV is ready to download</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="results-grid">
+          <div class="stat-tile">
+            <div class="stat-tile-value" id="statTxnCount" style="color:var(--green);">—</div>
+            <div class="stat-tile-label">Transactions</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-value" style="color:var(--blue); font-size:1.4rem; padding-top:0.3rem;">✓ Ready</div>
+            <div class="stat-tile-label">CSV Status</div>
+          </div>
+        </div>
+
+        <button id="downloadBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Download CSV
+        </button>
+      </div>
+    </div>
+
+    <!-- ══ PREVIEW CARD ══ -->
+    <div class="card" id="previewSection" hidden>
+      <div class="card-header">
+        <div class="card-header-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <line x1="3" y1="9" x2="21" y2="9"/>
+            <line x1="9" y1="21" x2="9" y2="9"/>
+          </svg>
+        </div>
+        <div class="card-header-text">
+          <h3>Transaction Preview</h3>
+          <p id="previewCount" class="preview-count"></p>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="search-row">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="text" class="search-input" id="tableSearch" placeholder="Search transactions…">
+          </div>
+          <span class="row-count-badge" id="rowCountBadge">0 rows</span>
+        </div>
+
+        <div class="table-wrapper">
+          <table id="previewTable">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Particulars</th>
+                <th>Deposit</th>
+                <th>Withdrawal</th>
+                <th>Balance</th>
+              </tr>
+            </thead>
+            <tbody id="previewTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ════════════ FOOTER ════════════ -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <svg width="72" height="18" viewBox="0 0 260 62" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <text x="0" y="54" font-family="Barlow,Arial,sans-serif" font-weight="900" font-size="60" fill="rgba(255,255,255,0.45)" letter-spacing="-2">HALF</text>
+          <text x="166" y="54" font-family="Barlow,Arial,sans-serif" font-weight="900" font-size="60" fill="#5DB829">CA</text>
+          <polyline points="232,36 242,14 249,22 264,4" stroke="#1E9FD8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <polygon points="264,4 256,8 259,18" fill="#1E9FD8"/>
+        </svg>
+        <span class="footer-brand-text">·&nbsp; <span class="g">Dhrup</span> <span class="b">Gandhi</span></span>
+      </div>
+      <span class="footer-note">Bank Statement PDF to CSV Converter &nbsp;·&nbsp; All processing is local &amp; private</span>
+    </div>
+  </footer>
+
+  <!-- Original app.js — untouched -->
+  <script src="app.js"></script>
+
+  <!-- UI enhancement script — no logic changes, only observes existing DOM -->
+  <script>
+  (function () {
+
+    /* ── Drag & drop visual ── */
+    const dz = document.getElementById('dropZone');
+    dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+    ['dragleave','drop'].forEach(ev => dz.addEventListener(ev, () => dz.classList.remove('drag-over')));
+
+    /* ── File chip ── */
+    const input    = document.getElementById('pdfInput');
+    const chip     = document.getElementById('fileChip');
+    const chipName = document.getElementById('fileChipName');
+    const chipSize = document.getElementById('fileChipSize');
+
+    input.addEventListener('change', () => {
+      const f = input.files[0];
+      if (!f) { chip.classList.remove('visible'); return; }
+      chipName.textContent = f.name;
+      chipSize.textContent = (f.size / 1024 / 1024).toFixed(2) + ' MB';
+      chip.classList.add('visible');
+    });
+
+    /* ── Step pipeline observer ── */
+    const statusEl    = document.getElementById('statusMessage');
+    const loadingEl   = document.getElementById('loadingIndicator');
+    const procCard    = document.getElementById('processingCard');
+    const resultsCard = document.getElementById('resultsCard');
+    const statTxn     = document.getElementById('statTxnCount');
+    const rowBadge    = document.getElementById('rowCountBadge');
+
+    const stepMap = [
+      { id: 'step-upload',  kw: ['upload', 'sending', 'processing'] },
+      { id: 'step-extract', kw: ['extract', 'reading', 'text'] },
+      { id: 'step-ocr',     kw: ['ocr', 'optical', 'scan'] },
+      { id: 'step-clean',   kw: ['clean', 'parsing', 'format'] },
+      { id: 'step-txn',     kw: ['transaction', 'detect', 'analys'] },
+      { id: 'step-csv',     kw: ['csv', 'generat', 'creat'] },
+      { id: 'step-ready',   kw: ['ready', 'done', 'complet', 'success', 'download'] },
+    ];
+
+    let stepsActivated = [];
+
+    function activateStep(idx) {
+      if (stepsActivated.includes(idx)) return;
+      stepsActivated.push(idx);
+      const el = document.getElementById(stepMap[idx].id);
+      if (!el) return;
+      for (let i = 0; i < idx; i++) {
+        const prev = document.getElementById(stepMap[i].id);
+        if (prev) { prev.classList.remove('active'); prev.classList.add('done'); }
+      }
+      el.classList.add('active');
+    }
+
+    function allStepsDone() {
+      stepMap.forEach((_, i) => {
+        const el = document.getElementById(stepMap[i].id);
+        if (el) { el.classList.remove('active'); el.classList.add('done'); }
+      });
+    }
+
+    function resetSteps() {
+      stepsActivated = [];
+      stepMap.forEach(s => {
+        const el = document.getElementById(s.id);
+        if (el) el.classList.remove('active', 'done');
+      });
+    }
+
+    function detectStep(text) {
+      const t = text.toLowerCase();
+      for (let i = stepMap.length - 1; i >= 0; i--) {
+        if (stepMap[i].kw.some(k => t.includes(k))) { activateStep(i); return; }
+      }
+    }
+
+    const statusObserver = new MutationObserver(() => {
+      const text = statusEl.textContent.trim();
+      if (!text) return;
+      detectStep(text);
+      const isDone = text.toLowerCase().includes('ready') ||
+                     text.toLowerCase().includes('done')  ||
+                     text.toLowerCase().includes('success');
+      if (isDone) {
+        allStepsDone();
+        procCard.classList.add('visible');
+        resultsCard.classList.add('visible');
+        setTimeout(() => {
+          const pc = document.getElementById('previewCount');
+          if (pc) { const m = pc.textContent.match(/\d+/); if (m) statTxn.textContent = m[0]; }
+        }, 200);
+      }
+    });
+    statusObserver.observe(statusEl, { childList: true, subtree: true, characterData: true, attributes: true });
+
+    const loadingObserver = new MutationObserver(() => {
+      if (!loadingEl.hidden) {
+        procCard.classList.add('visible');
+        resultsCard.classList.remove('visible');
+        resetSteps();
+        activateStep(0);
+      }
+    });
+    loadingObserver.observe(loadingEl, { attributes: true });
+
+    /* ── Table search & row badge ── */
+    const tbody      = document.getElementById('previewTableBody');
+    const searchInp  = document.getElementById('tableSearch');
+
+    new MutationObserver(updateRowBadge).observe(tbody, { childList: true, subtree: true });
+
+    function updateRowBadge() {
+      const rows    = tbody.querySelectorAll('tr');
+      const visible = [...rows].filter(r => r.style.display !== 'none').length;
+      rowBadge.textContent = visible + ' row' + (visible !== 1 ? 's' : '');
+      const pc = document.getElementById('previewCount');
+      if (pc) { const n = pc.textContent.match(/\d+/); if (n) statTxn.textContent = n[0]; }
+    }
+
+    searchInp.addEventListener('input', () => {
+      const q = searchInp.value.toLowerCase();
+      tbody.querySelectorAll('tr').forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+      });
+      updateRowBadge();
+    });
+
+    new MutationObserver(() => {
+      if (!document.getElementById('previewSection').hidden) updateRowBadge();
+    }).observe(document.getElementById('previewSection'), { attributes: true });
+
+  })();
+  </script>
+
+</body>
+</html>
